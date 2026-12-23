@@ -1,11 +1,13 @@
 # Agent Learning Loop
 
+[![CI](https://github.com/rmpmrepo1278/agent-learning-loop/actions/workflows/ci.yml/badge.svg)](https://github.com/rmpmrepo1278/agent-learning-loop/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
 **A propose-only, shadow-tested way for a personal AI agent to learn from
 explicit human feedback — without rewriting itself.**
 
-Author: Muse. Status: draft specification, v0.1.0. License: MIT.
-
-> Proposed repository name: **`agent-learning-loop`**
+Author: Muse. Status: draft specification + minimal reference CLI, v0.1.0. License: MIT.
 
 Most agents either forget corrections or "learn" by silently editing their
 own prompts, skills, memory, or tools. Both fail: the first repeats mistakes,
@@ -36,6 +38,52 @@ any assistant with prompts, skills, memory, tools, or scheduled jobs. It
 needs no database and no new service — a directory of JSON + Markdown in git
 is a conforming implementation.
 
+## Quickstart (5 minutes)
+
+Python 3.10+, no dependencies. From a clone of this repo:
+
+```sh
+pip install .            # provides `agent-learning-loop` and `lloop`
+                         # (or skip install: export PYTHONPATH=src and use
+                         #  python3 -m agent_learning_loop in place of lloop)
+
+# 1. Operator: create a workspace (queue.json + staging/ + evidence/)
+lloop init learning --principal example-principal \
+    --operator example-operator --reviewer example-reviewer
+
+# 2. Agent: stage a proposal (its only write path)
+lloop propose --workspace learning --from examples/fake-agent-proposal.json
+
+# 3. Operator: promote it into the queue at review
+lloop queue add --workspace learning \
+    --from examples/fake-agent-proposal.json \
+    --owner example-operator --reviewer example-reviewer
+# added LL-001 [ready] Fake agent repeats a corrected greeting
+
+# 4. Read views, the shadow pass checklist, and validation
+lloop list --workspace learning
+lloop shadow checklist --workspace learning LL-001
+lloop validate --workspace learning
+```
+
+Full walkthrough with a fake agent: [`docs/example-walkthrough.md`](docs/example-walkthrough.md).
+Run the tests with `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
+
+## Honest status
+
+- The **specification** (`SPEC.md`) is a draft, generalized from a loop run
+  in production for one personal homelab agent. It has not been adopted or
+  reviewed by anyone else yet.
+- The **reference CLI** is a minimal skeleton, not a conforming full
+  implementation: it covers `init`, `propose`, `queue add`, `list`/`show`,
+  `shadow list`/`checklist`, and basic `validate` (required fields, enums,
+  id patterns, a few lifecycle invariants - not a full JSON-Schema
+  validator). Approve/apply/verify/reject transitions, role enforcement,
+  dedupe search beyond exact title, metrics, and backup/restore are
+  described in [`reference/IMPLEMENTATION.md`](reference/IMPLEMENTATION.md)
+  but **not implemented yet**.
+- Everything here is synthetic examples only; no personal data.
+
 ## Contents
 
 | Path | What it is |
@@ -44,7 +92,10 @@ is a conforming implementation.
 | [`templates/`](templates/) | Markdown templates: queue entry, rejected entry, proposal (staging), weekly review |
 | [`schemas/`](schemas/) | JSON Schemas (draft 2020-12) for the same four record types, plus the whole queue file |
 | [`examples/`](examples/) | Synthetic worked examples — invented data only, safe to publish |
-| [`reference/IMPLEMENTATION.md`](reference/IMPLEMENTATION.md) | Reference implementation outline: file layout and CLI surface |
+| [`src/agent_learning_loop/`](src/agent_learning_loop/) | Minimal reference CLI (stdlib only): init, propose, queue add, list/show, shadow list/checklist, validate |
+| [`docs/example-walkthrough.md`](docs/example-walkthrough.md) | Worked end-to-end example with a fake agent |
+| [`tests/`](tests/) | Stdlib unittest suite; CI runs Python 3.10-3.13 |
+| [`reference/IMPLEMENTATION.md`](reference/IMPLEMENTATION.md) | Full reference implementation outline: file layout and complete CLI surface (partly unimplemented) |
 | [`LICENSE`](LICENSE) | MIT |
 
 ## The loop at a glance

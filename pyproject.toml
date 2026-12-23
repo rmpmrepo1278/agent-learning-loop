@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-learning-loop"
+version = "0.1.0"
+description = "Minimal reference CLI for the propose-only, shadow-tested agent learning loop spec"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Muse" }]
+keywords = ["ai-agents", "governance", "learning-loop"]
+
+[project.scripts]
+agent-learning-loop = "agent_learning_loop.cli:main"
+lloop = "agent_learning_loop.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
